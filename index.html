@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>hetalhouse — tools for the screen</title>
-<meta name="description" content="Open-source libraries and tools from hetalhouse: cathode, a curved CRT datagrid; fiddle, a sandbox scaffolder with a built-in portfolio; and vadli, a drifting cloud of your Drive photos.">
+<meta name="description" content="Rooply, an iPhone app that paints your photos in famous styles, plus open-source libraries and tools from hetalhouse: cathode, a curved CRT datagrid; fiddle, a sandbox scaffolder with a built-in portfolio; and vadli, a drifting cloud of your Drive photos.">
 <meta property="og:title" content="hetalhouse">
-<meta property="og:description" content="A curved-screen datagrid, a sandbox scaffolder, and a drifting photo cloud. Open source, MIT.">
+<meta property="og:description" content="An iPhone app that paints your photos, plus a curved-screen datagrid, a sandbox scaffolder, and a drifting photo cloud. The libraries are open source, MIT.">
 <meta property="og:image" content="assets/cathode-hero.jpg">
 <link rel="icon" href="assets/favicon.png">
 <style>
@@ -51,6 +51,9 @@ section>h2{font:600 13px var(--mono);letter-spacing:.14em;text-transform:upperca
 pre{margin:0 0 18px;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:6px;font:13px/1.5 var(--mono);color:var(--accent);overflow-x:auto}
 .links a{margin-right:16px;font:600 13px var(--mono)}
 .badge{display:inline-block;font:11px var(--mono);border:1px solid var(--line);color:var(--dim);padding:1px 7px;border-radius:99px;margin-left:8px;vertical-align:middle}
+.card .media.phones{background:radial-gradient(ellipse at 50% 40%,#16120a,#05080a);gap:14px;padding:22px;min-width:0}
+.card .media.phones img{width:auto;height:auto;max-width:46%;max-height:100%;object-fit:contain;border-radius:22px;border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.card .media.phones img+img{margin-top:34px}
 /* vadli visual: CSS-only drifting cloud */
 .cloud{background:radial-gradient(ellipse at 50% 40%,#12202c,#05080b)}
 .cloud i{position:absolute;border-radius:6px;opacity:.85;animation:drift linear infinite;box-shadow:0 6px 20px rgba(0,0,0,.5)}
@@ -64,7 +67,7 @@ pre{margin:0 0 18px;padding:12px 14px;background:var(--bg);border:1px solid var(
 .grid3 p{margin:0;color:var(--dim);font-size:.93rem}
 footer{border-top:1px solid var(--line);margin-top:30px;padding:28px 0 48px;color:var(--dim);font:13px var(--mono);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 @media(max-width:760px){
-  .card{grid-template-columns:1fr}.card .media{min-height:200px}
+  .card{grid-template-columns:minmax(0,1fr)}.card .media{min-height:200px}
   .grid3{grid-template-columns:1fr}
   header.top nav a{margin-left:14px}
 }
@@ -80,13 +83,34 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:28px 0 48px;colo
 
   <div class="hero">
     <h1>Software with a<br><span>glow</span> and a point of view<span class="cursor"></span></h1>
-    <p>Three small open-source projects: a datagrid on a curved CRT screen, a sandbox scaffolder that builds its own portfolio, and a drifting cloud of your photos. All MIT, all built to be used.</p>
+    <p>An iPhone app that paints your photos in famous styles, and three small open-source projects: a datagrid on a curved CRT screen, a sandbox scaffolder that builds its own portfolio, and a drifting cloud of your photos. The libraries are MIT, all of it built to be used.</p>
     <a class="btn solid" href="#projects">See the projects</a>
     <a class="btn" href="https://github.com/hetalhouse">github.com/hetalhouse</a>
   </div>
 
   <section id="projects">
     <h2>Projects</h2>
+
+    <article class="card" id="rooply">
+      <div class="media phones">
+        <img src="assets/rooply-start.jpg" width="522" height="1044" alt="Rooply's start screen: a lighthouse photo with a Before and After slider, painted in The Starry Night" loading="lazy">
+        <img src="assets/rooply-panels.jpg" width="522" height="1044" alt="Rooply's result screen: one photo painted in four styles in a 2 by 2 grid" loading="lazy">
+      </div>
+      <div class="body">
+        <span class="tag">IPHONE APP · SWIFT · CORE ML</span>
+        <h3>Rooply<span class="badge">App Store</span></h3>
+        <p>Turn photos and short clips into paintings, right on your iPhone. The painting happens on the device, so nothing is uploaded.</p>
+        <ul>
+          <li>31 looks: public-domain masterpieces like The Starry Night and The Great Wave, plus instant looks like Pencil Sketch and Pop Art</li>
+          <li>Clips of up to 30 seconds keep their sound</li>
+          <li>Crop first, then add a border or an instant-photo frame</li>
+          <li>Pro: handwritten captions, several styles in one picture, and no logo</li>
+          <li>No account, no ads, no tracking</li>
+        </ul>
+        <pre>Free · one-time Pro upgrade</pre>
+        <div class="links"><a href="https://apps.apple.com/app/id6842464718">▶ App Store</a><a href="rooply/">support</a><a href="rooply/privacy.html">privacy</a></div>
+      </div>
+    </article>
 
     <article class="card" id="cathode">
       <div class="media"><video src="assets/cathode-bend.mp4" poster="assets/cathode-hero.jpg" autoplay loop muted playsinline aria-label="The cathode grid sweeping from flat to curved"></video></div>
@@ -154,7 +178,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:28px 0 48px;colo
     <div class="grid3">
       <div><h4>Built to be used</h4><p>Each project is dogfooded in something real, from trading dashboards to a personal portfolio.</p></div>
       <div><h4>Small surface, good defaults</h4><p>One install, a handful of options, sensible behavior out of the box.</p></div>
-      <div><h4>Open and MIT</h4><p>Read the source, fork it, ship it. Issues and PRs welcome.</p></div>
+      <div><h4>Libraries: open and MIT</h4><p>Read the source, fork it, ship it. Issues and PRs welcome.</p></div>
     </div>
   </section>
 
