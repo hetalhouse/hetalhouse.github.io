@@ -191,14 +191,32 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:28px 0 48px;colo
 // decorative drifting tiles for the vadli card
 (function(){
   var el=document.getElementById('cloud');if(!el)return;
-  var hues=[200,28,150,330,45,260];
+  var hues=[200,28,150,330,45,260],tiles=[];
   for(var i=0;i<22;i++){
     var s=26+Math.random()*58,t=document.createElement('i');
     t.style.cssText='width:'+s+'px;height:'+s*(.7+Math.random()*.4)+'px;left:'+Math.random()*92+'%;top:'+Math.random()*88+'%;'
       +'background:linear-gradient(135deg,hsl('+hues[i%6]+',55%,'+(40+Math.random()*20)+'%),hsl('+(hues[i%6]+40)+',50%,25%));'
       +'animation-duration:'+(6+s/6)+'s;animation-direction:alternate;animation-delay:-'+Math.random()*8+'s;z-index:'+Math.round(s);
-    el.appendChild(t);
+    el.appendChild(t);tiles.push(t);
   }
+  // The tiles are gradients first, so the card looks right at once (and stays that way if the photos cannot be fetched). Then
+  // they take real pictures: the photos of the ImageCloud fiddle, from the same photo-album.json that fiddle (and vadli's
+  // `feed` option) reads. Each picture swaps in only once it has loaded.
+  var FEED='https://bradyhouse.github.io/fiddles/f/svg/fiddle-0027-ImageCloud/photo-album.json';
+  fetch(FEED).then(function(r){return r.ok?r.json():Promise.reject(r.status)}).then(function(d){
+    var items=[].concat((((d||{}).rss||{}).channel||{}).item||[]),urls=[];
+    items.forEach(function(it){
+      var c=it&&it['media:group']&&it['media:group']['media:content'];c=[].concat(c||[])[0];
+      var u=c&&c.$&&c.$.url;if(u)urls.push(new URL(u,FEED).href);
+    });
+    for(var j=urls.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1)),x=urls[j];urls[j]=urls[k];urls[k]=x}
+    tiles.forEach(function(t,n){
+      if(!urls[n])return;
+      var img=new Image();
+      img.onload=function(){t.style.background='center/cover no-repeat url("'+urls[n]+'")'};
+      img.src=urls[n];
+    });
+  }).catch(function(){/* keep the gradients */});
 })();
 </script>
 </body>
