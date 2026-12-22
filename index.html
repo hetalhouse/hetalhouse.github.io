@@ -56,7 +56,7 @@ pre{margin:0 0 18px;padding:12px 14px;background:var(--bg);border:1px solid var(
 .card .media.phones img+img{margin-top:34px}
 /* vadli visual: CSS-only drifting cloud */
 .cloud{background:radial-gradient(ellipse at 50% 40%,#12202c,#05080b)}
-.cloud i{position:absolute;border-radius:6px;opacity:.85;animation:drift linear infinite;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.cloud i{position:absolute;border-radius:8px;opacity:.96;animation:drift linear infinite;box-shadow:0 6px 20px rgba(0,0,0,.5)}
 @keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
 /* fiddle visual: terminal */
 .term{background:#050806;width:100%;height:100%;padding:22px;font:13px/1.7 var(--mono);color:#9fd8ae;align-self:stretch}
@@ -67,7 +67,7 @@ pre{margin:0 0 18px;padding:12px 14px;background:var(--bg);border:1px solid var(
 .grid3 p{margin:0;color:var(--dim);font-size:.93rem}
 footer{border-top:1px solid var(--line);margin-top:30px;padding:28px 0 48px;color:var(--dim);font:13px var(--mono);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 @media(max-width:760px){
-  .card{grid-template-columns:minmax(0,1fr)}.card .media{min-height:200px}
+  .card{grid-template-columns:minmax(0,1fr)}.card .media{min-height:200px}.card .media.cloud{min-height:300px}
   .grid3{grid-template-columns:1fr}
   header.top nav a{margin-left:14px}
 }
@@ -191,32 +191,47 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:28px 0 48px;colo
 // decorative drifting tiles for the vadli card
 (function(){
   var el=document.getElementById('cloud');if(!el)return;
-  var hues=[200,28,150,330,45,260],tiles=[];
-  for(var i=0;i<22;i++){
-    var s=26+Math.random()*58,t=document.createElement('i');
-    t.style.cssText='width:'+s+'px;height:'+s*(.7+Math.random()*.4)+'px;left:'+Math.random()*92+'%;top:'+Math.random()*88+'%;'
-      +'background:linear-gradient(135deg,hsl('+hues[i%6]+',55%,'+(40+Math.random()*20)+'%),hsl('+(hues[i%6]+40)+',50%,25%));'
-      +'animation-duration:'+(6+s/6)+'s;animation-direction:alternate;animation-delay:-'+Math.random()*8+'s;z-index:'+Math.round(s);
-    el.appendChild(t);tiles.push(t);
+  var hues=[200,28,150,330,45,260],tiles=[],urls=[],lastW=0;
+  // The tiles are sized from the panel (a third of its width, give or take), not a fixed few dozen pixels, and laid out on a jittered
+  // grid so the photos fill the panel evenly with a little of the dark showing between and bleeding off the edges: a cloud, not specks.
+  function build(){
+    var W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
+    lastW=W;tiles=[];el.textContent='';
+    var cell=Math.sqrt(W*H)*.30,cols=Math.max(2,Math.round(W/cell)),rows=Math.max(2,Math.round(H/cell)),cw=W/cols,ch=H/rows,n=0;
+    for(var r=0;r<rows;r++)for(var c=0;c<cols;c++,n++){
+      var s=Math.min(cw,ch)*(.74+Math.random()*.56),h=s*(.74+Math.random()*.2),t=document.createElement('i');
+      var cx=(c+.5)*cw+(Math.random()-.5)*cw*.5,cy=(r+.5)*ch+(Math.random()-.5)*ch*.5;
+      t.style.cssText='width:'+s+'px;height:'+h+'px;left:'+(cx-s/2)+'px;top:'+(cy-h/2)+'px;'
+        +'background:linear-gradient(135deg,hsl('+hues[n%6]+',55%,'+(40+Math.random()*20)+'%),hsl('+(hues[n%6]+40)+',50%,25%));'
+        +'animation-duration:'+(7+s/18)+'s;animation-direction:alternate;animation-delay:-'+Math.random()*8+'s;z-index:'+Math.round(s);
+      el.appendChild(t);tiles.push(t);
+    }
+    paint();
   }
-  // The tiles are gradients first, so the card looks right at once (and stays that way if the photos cannot be fetched). Then
-  // they take real pictures: the photos of the ImageCloud fiddle, from the same photo-album.json that fiddle (and vadli's
-  // `feed` option) reads. Each picture swaps in only once it has loaded.
-  var FEED='https://bradyhouse.github.io/fiddles/f/svg/fiddle-0027-ImageCloud/photo-album.json';
-  fetch(FEED).then(function(r){return r.ok?r.json():Promise.reject(r.status)}).then(function(d){
-    var items=[].concat((((d||{}).rss||{}).channel||{}).item||[]),urls=[];
-    items.forEach(function(it){
-      var c=it&&it['media:group']&&it['media:group']['media:content'];c=[].concat(c||[])[0];
-      var u=c&&c.$&&c.$.url;if(u)urls.push(new URL(u,FEED).href);
-    });
-    for(var j=urls.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1)),x=urls[j];urls[j]=urls[k];urls[k]=x}
+  // Each tile is a gradient first, so the card looks right at once (and stays that way if the photos cannot be fetched). Then they
+  // take real pictures: the photos of the ImageCloud fiddle, from the same photo-album.json that fiddle (and vadli's `feed` option)
+  // reads. Each picture swaps in only once it has loaded.
+  function paint(){
     tiles.forEach(function(t,n){
       if(!urls[n])return;
       var img=new Image();
       img.onload=function(){t.style.background='center/cover no-repeat url("'+urls[n]+'")'};
       img.src=urls[n];
     });
+  }
+  var FEED='https://bradyhouse.github.io/fiddles/f/svg/fiddle-0027-ImageCloud/photo-album.json';
+  build();
+  fetch(FEED).then(function(r){return r.ok?r.json():Promise.reject(r.status)}).then(function(d){
+    var items=[].concat((((d||{}).rss||{}).channel||{}).item||[]);
+    items.forEach(function(it){
+      var c=it&&it['media:group']&&it['media:group']['media:content'];c=[].concat(c||[])[0];
+      var u=c&&c.$&&c.$.url;if(u)urls.push(new URL(u,FEED).href);
+    });
+    for(var j=urls.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1)),x=urls[j];urls[j]=urls[k];urls[k]=x}
+    paint();
   }).catch(function(){/* keep the gradients */});
+  var rt=0;
+  addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(Math.abs(el.clientWidth-lastW)>24)build()},200)});
 })();
 </script>
 </body>
